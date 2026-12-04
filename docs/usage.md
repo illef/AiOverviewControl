@@ -142,14 +142,17 @@ in `~/.zshrc` is not found; see
 - The capsule on each card pins (★), removes (✕), and expands (⌄) it.
 - Keyboard: focus a card, then **Enter**/**Space** expands, **Delete** removes,
   **P** pins, **R** retries a failed provider.
-- Data is marked stale after twice the refresh interval: the card shows
-  **Stale**, and the bar pill fades that provider's percentage and adds
-  **stale since HH:MM:SS** to its tooltip. While an adapter backs off a
-  rate-limited or failing endpoint, the card's **Updated** line and the tooltip
+- Data is marked stale after twice the refresh interval. The dashboard shows a
+  black **Stale** badge, and the bar pill adds **stale since HH:MM:SS** to its
+  tooltip. Bar percentages are black for both fresh and stale readings.
+  While an adapter backs off a rate-limited or failing endpoint, the card's
+  **Updated** line and the tooltip
   add **Rate limited · next try HH:MM** (or **Endpoint failing**). Failed cards
   offer a provider-specific retry.
 - Expanded cards show the available windows, credits, source, identity, and
   update time. Fields a provider does not report are left out, never invented.
+- Available limit resets use black accents on the reset button and count,
+  the **Available** and **Ready** badges, and the ready reset rows.
 - A balance, spend or telemetry window with nothing to compare against (no
   cap, budget or limit) shows its amount in the neutral text colour, with no
   usage bar and an empty ring in the card header, instead of a green `0%`.

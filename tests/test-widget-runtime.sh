@@ -536,13 +536,15 @@ ShellRoot {
                 const windows = [0, 1].map(i => input.findChild(hPill.item, `pill-window-claude-work-${i}`));
                 const texts = windows.map(row => row ? row.children.filter(item => item.visible && item.text).map(item => item.text).join(" ") : "");
                 const vertical = input.findChild(vPill.item, "pill-vertical-entry-claude-work");
+                const verticalWindows = vertical ? vertical.children.filter(item => item.visible && item.children.length === 2) : [];
                 const single = input.findChild(hPill.item, "pill-entry-claude-personal");
                 const tooltip = widget.pillTooltipText();
                 if (texts[0] !== "5h 27%" || texts[1] !== "/ 7d 19%" || widget.pillPercentFor(widget.providers[0]) !== 81
+                    || !windows.every(row => Qt.colorEqual(input.findChild(row, "pill-window-percent").color, "#000000"))
                     || widget.notifyWindowsFor(widget.providers[0]).length !== 2
                     || tooltip.indexOf(widget.quotaPercentText(73)) < 0 || tooltip.indexOf(widget.quotaPercentText(81)) < 0
-                    || !vertical || vertical.children.filter(item => item.visible && item.children.length === 2)
-                        .map(item => item.children.map(text => text.text).join(" ")).join(",") !== "5h 27%,7d 19%"
+                    || verticalWindows.map(item => item.children.map(text => text.text).join(" ")).join(",") !== "5h 27%,7d 19%"
+                    || !verticalWindows.every(item => Qt.colorEqual(item.children[1].color, "#000000"))
                     || input.findChild(hPill.item, "pill-window-claude-personal-0")
                     || !single.children.find(item => item.visible && item.text === "88%")) {
                     console.error("SMOKE FAIL: multi-window pill " + JSON.stringify(texts)); return;
@@ -613,6 +615,16 @@ ShellRoot {
                     || widget.resetBlockedText(widget.providerResets(widget.providers[1])).length === 0) {
                     console.error("SMOKE FAIL: credits panel or reset button state"); return;
                 }
+                const codexExtras = input.findChild(widget.dashboardView, "account-extras-codex");
+                const resetCount = input.findChild(widget.dashboardView, "reset-count-codex");
+                const available = input.findChild(codexExtras, "reset-available-codex");
+                const grantStatus = input.findChild(codexExtras, "reset-grant-status");
+                const grantIcon = input.findChild(codexExtras, "reset-grant-icon");
+                if (!resetCount || !available || !grantStatus || !grantIcon || !Qt.colorEqual(codexReset.accent, "#000000")
+                    || !Qt.colorEqual(resetCount.color, "#000000") || !Qt.colorEqual(available.accentColor, "#000000")
+                    || !Qt.colorEqual(grantStatus.accentColor, "#000000") || !Qt.colorEqual(grantIcon.color, "#000000")) {
+                    console.error("SMOKE FAIL: reset controls must use black accents"); return;
+                }
                 codexReset.triggered();
                 root.step = 13;
             } else if (root.step === 13) {
@@ -662,8 +674,8 @@ ShellRoot {
                 }
                 dashCard.height = 300;
                 widget.confirmResetProviderId = "";
-                // Issue #96: a snapshot older than two refresh intervals fades
-                // its pill and says so in the tooltip, and a backoff names the
+                // Issue #96: a snapshot older than two refresh intervals is
+                // identified in its tooltip and card, and a backoff names the
                 // next request on the card.
                 const old = new Date(Date.now() - widget.refreshIntervalMs * 3).toISOString();
                 const retry = new Date(Date.now() + 600000).toISOString();
@@ -676,12 +688,16 @@ ShellRoot {
             } else if (root.step === 16) {
                 const stale = input.findChild(hPill.item, "pill-percent-claude");
                 const live = input.findChild(hPill.item, "pill-percent-codex");
+                const heroStale = input.findChild(widget.dashboardView, "hero-stale-badge");
+                const cardStale = input.findChild(widget.dashboardView, "provider-stale-claude");
                 const backoff = input.findChild(widget.dashboardView, "provider-backoff-claude");
                 const quiet = input.findChild(widget.dashboardView, "provider-backoff-codex");
                 const tooltip = widget.pillTooltipText();
                 const retry = widget.providers[0].usage.retryAt;
                 const time = Qt.formatDateTime(new Date(widget.providerRetryAtMs(widget.providers[0])), "hh:mm");
-                if (!stale || !live || !(stale.color.a < 0.5) || live.color.a !== 1
+                if (!stale || !live || !Qt.colorEqual(stale.color, "#000000") || !Qt.colorEqual(live.color, "#000000")
+                    || !heroStale || !cardStale || !Qt.colorEqual(heroStale.accentColor, "#000000")
+                    || !Qt.colorEqual(cardStale.accentColor, "#000000")
                     || !widget.providerIsStale(widget.providers[0]) || widget.providerIsStale(widget.providers[1])
                     || tooltip.indexOf("stale since " + widget.providerUpdatedLabel(widget.providers[0])) < 0
                     || tooltip.indexOf("Rate limited · next try " + time) < 0

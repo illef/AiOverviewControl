@@ -884,13 +884,6 @@ PluginSettings {
         return Math.round(live("showRemainingQuota", "false") === "true" ? 100 - used : used) + "%";
     }
 
-    // The widget's usage scale.
-    function previewColor(percent) {
-        if (percent >= 80) return Theme.error;
-        if (percent >= 60) return Theme.warning;
-        return Theme.success;
-    }
-
     // As the widget's isPlainReading: a balance with no cap, or a reading
     // with nothing to compare against (`hasLimit: false`), reads neutral.
     function previewIsPlain(windowData) {
@@ -900,9 +893,14 @@ PluginSettings {
     }
 
     function previewWindowColor(windowData) {
+        if (!previewIsBalance(windowData) && !previewIsPlain(windowData))
+            return "#000000";
+        const used = Number(windowData.usedPercent);
         if (previewIsPlain(windowData))
-            return Number(windowData.usedPercent) >= 100 ? Theme.error : Theme.surfaceText;
-        return previewColor(Number(windowData ? windowData.usedPercent || 0 : 0));
+            return used >= 100 ? Theme.error : Theme.surfaceText;
+        if (used >= 80) return Theme.error;
+        if (used >= 60) return Theme.warning;
+        return Theme.success;
     }
 
     function previewWindowTag(windowData) {
@@ -3149,7 +3147,7 @@ PluginSettings {
 
                                     StyledText {
                                         text: root.previewNumber(verticalEntry.windows[0] || {})
-                                        color: verticalEntry.windows.length === 1 ? root.previewWindowColor(verticalEntry.windows[0]) : root.previewColor(BarWindows.maxPercent(verticalEntry.windows))
+                                        color: root.previewWindowColor(verticalEntry.windows[0])
                                         font.pixelSize: Theme.fontSizeSmall - 3
                                         font.weight: Font.Bold
                                         anchors.horizontalCenter: parent.horizontalCenter

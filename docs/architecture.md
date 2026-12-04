@@ -201,7 +201,7 @@ Legacy settings unknown to the current code are ignored.
 - Informational, local-runtime, balance-only, and analytics-only providers may return a valid `usage` object with a truthful `0%` placeholder; those placeholders are rendered but not written to history.
 - `usage-history.jsonl` records non-zero quota/spend pressure and optional Codex reset-credit balances (including zero); credit-only records have no percentage and are excluded from sparklines. Persistence is handled by `providers/record-usage-history` with serialized append/retention. See [development gates](development-gates.md).
 - Fixture-backed test suites export a sandboxed `XDG_CACHE_HOME` before invoking the real dispatcher, so they never append snapshots to a real history store.
-- The dashboard marks data stale after two refresh intervals; the bar pill fades a stale provider's percentage and its tooltip says since when.
+- The dashboard marks data stale after two refresh intervals. The bar pill's tooltip shows when the reading went stale.
 - Adapters that back off a rate-limited endpoint (Claude: HTTP 429/5xx) serve the last good snapshot with its original `updatedAt` and report the next request as `usage.retryAt`.
 - Process command arrays are snapshotted before execution to avoid reactive mutation.
 

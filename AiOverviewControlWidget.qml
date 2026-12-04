@@ -1096,24 +1096,17 @@ PluginComponent {
             : t("usage.backoff_failing", "Endpoint failing · next try {time}", { time: time });
     }
 
-    // Bar colour for a percentage: the usage scale, faded while the
-    // provider's numbers are stale so an old snapshot never reads as live.
-    function pillUsageColor(provider, percent) {
-        const color = getUsageColor(percent);
-        return providerIsStale(provider) ? Theme.withAlpha(color, 0.45) : color;
-    }
-
-    // Bar colour for one displayed window, so a plain reading stays neutral.
+    // Quota percentages in the bar use fixed black. Balances and plain
+    // readings retain their own colours and fade when stale.
     function pillWindowColor(provider, windowData) {
+        if (!isBalanceWindow(windowData) && !isPlainReading(windowData))
+            return "#000000";
         const color = usageWindowColor(windowData);
         return providerIsStale(provider) ? Theme.withAlpha(color, 0.45) : color;
     }
 
-    // Bar colour for a single-number pill: its window when that is a plain
-    // reading, else the usage scale of the highest displayed window.
     function pillColorFor(provider) {
-        const windowData = pillWindowFor(provider);
-        return isPlainReading(windowData) ? pillWindowColor(provider, windowData) : pillUsageColor(provider, pillPercentFor(provider));
+        return pillWindowColor(provider, pillWindowFor(provider));
     }
 
     function compactPath(value) {

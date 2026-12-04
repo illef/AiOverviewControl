@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Bar pill percentages use fixed black, including in the settings preview. The dashboard's **Stale** badges and available limit reset controls and badges also use black accents.
+
 ### Project
 
 - The **Labeler** workflow runs again. Since 2026-12-02 GitHub blocks `pull_request_target` in public repositories unless an Actions event policy allows it, so every Labeler run ended in **Startup failure**. The repository Actions policy `Labeler: allow pull_request_target`, versioned in `.github/repository-rules/labeler-pull-request-target.json` and documented in `docs/repository-rules.md`, allows that event for `labeler.yml` only; every other workflow keeps GitHub's default.

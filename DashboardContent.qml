@@ -680,10 +680,11 @@ PopoutComponent {
                                             }
 
                                             BadgePill {
+                                                objectName: "hero-stale-badge"
                                                 visible: root.isDataStale
                                                 label: t("status.stale", "Stale")
                                                 iconName: "schedule"
-                                                accentColor: Theme.warning
+                                                accentColor: "#000000"
                                                 emphasized: true
                                             }
                                         }
@@ -1456,10 +1457,11 @@ PopoutComponent {
                     }
 
                     BadgePill {
+                        objectName: "reset-available-" + extras.providerId
                         visible: !!extras.resets && extras.resets.available > 0
                         label: extras.resets ? t("resets.available", "{count} available", {count: extras.resets.available}) : ""
                         iconName: "restart_alt"
-                        accentColor: extras.resets && extras.resets.usableNow ? Theme.warning : Theme.surfaceVariantText
+                        accentColor: extras.resets && extras.resets.usableNow ? "#000000" : Theme.surfaceVariantText
                     }
                 }
 
@@ -1476,13 +1478,14 @@ PopoutComponent {
                     model: extras.resets ? extras.resets.items : []
 
                     StyledRect {
+                        id: resetGrant
                         required property var modelData
                         readonly property bool ready: modelData.usableNow === true && modelData.paused !== true
                         width: extrasCol.width
                         radius: Theme.cornerRadius
-                        color: Theme.withAlpha(ready ? Theme.warning : Theme.surfaceText, 0.05)
+                        color: Theme.withAlpha(ready ? "#000000" : Theme.surfaceText, 0.05)
                         border.width: 1
-                        border.color: Theme.withAlpha(ready ? Theme.warning : Theme.surfaceText, 0.16)
+                        border.color: Theme.withAlpha(ready ? "#000000" : Theme.surfaceText, 0.16)
                         implicitHeight: grantRow.implicitHeight + Theme.spacingS * 2
 
                         RowLayout {
@@ -1494,9 +1497,10 @@ PopoutComponent {
                             spacing: Theme.spacingS
 
                             DIcon {
+                                objectName: "reset-grant-icon"
                                 name: "restart_alt"
                                 size: 18
-                                color: parent.parent.ready ? Theme.warning : Theme.surfaceVariantText
+                                color: resetGrant.ready ? "#000000" : Theme.surfaceVariantText
                             }
 
                             Column {
@@ -1536,9 +1540,10 @@ PopoutComponent {
                             }
 
                             BadgePill {
-                                label: parent.parent.ready ? t("resets.ready", "Ready") : (modelData.paused ? t("resets.paused_short", "Paused") : t("resets.at_limit_short", "At a limit"))
-                                iconName: parent.parent.ready ? "bolt" : "schedule"
-                                accentColor: parent.parent.ready ? Theme.warning : Theme.surfaceVariantText
+                                objectName: "reset-grant-status"
+                                label: resetGrant.ready ? t("resets.ready", "Ready") : (modelData.paused ? t("resets.paused_short", "Paused") : t("resets.at_limit_short", "At a limit"))
+                                iconName: resetGrant.ready ? "bolt" : "schedule"
+                                accentColor: resetGrant.ready ? "#000000" : Theme.surfaceVariantText
                             }
                         }
                     }
@@ -3060,10 +3065,11 @@ PopoutComponent {
                         }
 
                         BadgePill {
+                            objectName: "provider-stale-" + card.provider.provider
                             visible: card.isStale
                             label: root.t("status.stale", "Stale")
                             iconName: "schedule"
-                            accentColor: Theme.warning
+                            accentColor: "#000000"
                             emphasized: true
                         }
 
@@ -3132,7 +3138,7 @@ PopoutComponent {
                             width: card.compact ? 30 : 34
                             height: width
                             iconName: "restart_alt"
-                            accent: Theme.warning
+                            accent: "#000000"
                             hoverRotation: -90
                             spinning: root.resettingProviderId === card.provider.provider
                             actionEnabled: !!parent.resets && parent.resets.available > 0 && root.resettingProviderId === ""
@@ -3151,6 +3157,9 @@ PopoutComponent {
                         }
 
                         Rectangle {
+                            id: resetCountBadge
+                            objectName: "reset-count-" + card.provider.provider
+                            readonly property bool ready: !!parent.resets && parent.resets.usableNow
                             visible: !!parent.resets && parent.resets.available > 0
                             anchors.right: parent.right
                             anchors.top: parent.top
@@ -3159,7 +3168,7 @@ PopoutComponent {
                             width: Math.max(16, resetCount.implicitWidth + 8)
                             height: 16
                             radius: 8
-                            color: parent.resets && parent.resets.usableNow ? Theme.warning : Theme.surfaceVariantText
+                            color: ready ? "#000000" : Theme.surfaceVariantText
                             border.width: 1
                             border.color: Theme.surfaceContainerHigh
 
@@ -3167,7 +3176,7 @@ PopoutComponent {
                                 id: resetCount
                                 anchors.centerIn: parent
                                 text: parent.parent.resets ? String(parent.parent.resets.available) : ""
-                                color: Theme.surfaceContainerHigh
+                                color: resetCountBadge.ready ? "#ffffff" : Theme.surfaceContainerHigh
                                 font.pixelSize: Theme.fontSizeSmall - 2
                                 font.weight: Font.Bold
                             }
